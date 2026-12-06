@@ -106,12 +106,14 @@ final class NinebotEncryption2 {
             sum = sum &+ UInt16(value)
         }
         let complemented = ~sum
+        let trailer: [UInt8] = [
+            0, 0,
+            UInt8(complemented & 0xFF),
+            UInt8((complemented >> 8) & 0xFF),
+            0, 0
+        ]
 
-        return Array(plainFrame.prefix(3))
-            + encryptedBody
-            + [0, 0]
-            + [UInt8(complemented & 0xFF), UInt8((complemented >> 8) & 0xFF)]
-            + [0, 0]
+        return Array(plainFrame.prefix(3)) + encryptedBody + trailer
     }
 
     func decryptInitial(_ encryptedFrame: [UInt8]) throws -> [UInt8] {

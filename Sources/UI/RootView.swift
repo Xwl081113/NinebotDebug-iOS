@@ -14,8 +14,8 @@ struct RootView: View {
     @StateObject private var model = AppModel()
     @State private var showScanSheet = false
     @State private var showDisclaimer = true
-    @State private var showDisImporter = false
-    @State private var showTftImporter = false
+    @State private var showImporter = false
+    @State private var pendingImportKind: FirmwareItem.Kind = .dis
     @State private var expandedLogs = false
 
     var body: some View {
@@ -37,22 +37,15 @@ struct RootView: View {
         .sheet(isPresented: $showScanSheet) {
             ScanSheet(model: model)
         }
-        .sheet(isPresented: $showDisclaimer) {
+        .fullScreenCover(isPresented: $showDisclaimer) {
             DisclaimerSheet(onAccept: { showDisclaimer = false })
         }
         .fileImporter(
-            isPresented: $showDisImporter,
+            isPresented: $showImporter,
             allowedContentTypes: [.data],
             allowsMultipleSelection: false
         ) { result in
-            handleImport(result, kind: .dis)
-        }
-        .fileImporter(
-            isPresented: $showTftImporter,
-            allowedContentTypes: [.data],
-            allowsMultipleSelection: false
-        ) { result in
-            handleImport(result, kind: .tft)
+            handleImport(result, kind: pendingImportKind)
         }
         .alert(item: $model.dialog) { dialog in
             alert(for: dialog)
@@ -228,7 +221,8 @@ struct RootView: View {
 
             HStack(spacing: 10) {
                 Button("选择自定义文件") {
-                    if kind == .dis { showDisImporter = true } else { showTftImporter = true }
+                    pendingImportKind = kind
+                    showImporter = true
                 }
                 .buttonStyle(SecondaryButtonStyle())
 

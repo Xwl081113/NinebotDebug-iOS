@@ -198,6 +198,19 @@ final class VehicleBLEClient: NSObject {
         stateLock.lock()
         let state = central.state
         stateLock.unlock()
+        if state == .unknown || state == .resetting {
+            // 首次启动时 CoreBluetooth 需要一点时间才进入 poweredOn，稍后重试。
+            centralQueue.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self else { return }
+                do {
+                    try self.startScan(allowDuplicates: allowDuplicates)
+                } catch {
+                    self.reportStatus(error.localizedDescription)
+                }
+            }
+            reportStatus("等待蓝牙就绪…")
+            return
+        }
         if state != .poweredOn {
             throw ClientError.bluetoothUnavailable("蓝牙不可用（\(Self.describe(state))），请打开系统蓝牙并允许 App 使用蓝牙")
         }
