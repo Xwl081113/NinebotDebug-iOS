@@ -137,6 +137,7 @@ enum AESECB {
         }
         var output = [UInt8](repeating: 0, count: 32)
         var outputLength = 0
+        let capacity = output.count
         let status: Int32 = key.withUnsafeBytes { keyPtr -> Int32 in
             block.withUnsafeBytes { blockPtr -> Int32 in
                 output.withUnsafeMutableBytes { outPtr -> Int32 in
@@ -150,7 +151,7 @@ enum AESECB {
                         blockPtr.baseAddress,
                         block.count,
                         outPtr.baseAddress,
-                        output.count,
+                        capacity,
                         &outputLength
                     )
                 }
