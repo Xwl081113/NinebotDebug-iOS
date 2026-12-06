@@ -1,0 +1,19 @@
+# Xcode
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+*.xcuserstate
+
+# 产物
+*.ipa
+*.dSYM
+Payload/
+
+# 系统
+.DS_Store
+
+# 本地 secrets
+*.token
+.env
