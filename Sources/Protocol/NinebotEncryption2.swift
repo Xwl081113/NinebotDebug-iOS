@@ -67,7 +67,7 @@ final class NinebotEncryption2 {
         } else {
             fallbackPassword = first16
         }
-        let key = try AESECB.key(fromDigest((first16 + NinebotEncryption2.apkConstant).sha1Digest))
+        let key = try AESECB.key(fromDigest: ((first16 + NinebotEncryption2.apkConstant).sha1Digest))
         initialMask = try AESECB.encryptBlock(key: key, block: NinebotEncryption2.apkConstant)
     }
 
@@ -80,7 +80,7 @@ final class NinebotEncryption2 {
         guard auth16.count == 16 else {
             throw Encryption2Error.invalidParameter("auth 必须为 16 字节")
         }
-        sessionKey = try AESECB.key(fromDigest((password16 + auth16).sha1Digest))
+        sessionKey = try AESECB.key(fromDigest: ((password16 + auth16).sha1Digest))
         authParameter = auth16
     }
 
